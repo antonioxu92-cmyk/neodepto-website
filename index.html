@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neodepto — Inversión Inmobiliaria Inteligente</title>
+  <link rel="icon" type="image/png" href="brand_assets/neodepto-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&family=Space+Mono&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --color-navy:     #0D1B2A;
+      --color-teal:     #00C2A8;
+      --color-slate:    #2D3E50;
+      --color-green:    #1DDB8B;
+      --color-offwhite: #F5F7FA;
+      --color-coolgray: #8A9BB0;
+      --color-charcoal: #1E1E2E;
+      --color-white:    #FFFFFF;
+      --font-display: 'Space Grotesk', Arial, sans-serif;
+      --font-body:    'DM Sans', Helvetica, sans-serif;
+      --font-data:    'Space Mono', Courier New, monospace;
+      --text-hero:  56px;
+      --text-h1:    40px;
+      --text-h2:    32px;
+      --text-h3:    24px;
+      --text-body:  16px;
+      --text-small: 13px;
+      --text-data:  36px;
+      --weight-regular: 400;
+      --weight-medium:  500;
+      --weight-bold:    600;
+      --weight-black:   700;
+      --space-xs:  4px;
+      --space-sm:  8px;
+      --space-md:  16px;
+      --space-lg:  24px;
+      --space-xl:  40px;
+      --space-2xl: 64px;
+      --space-3xl: 96px;
+      --max-width:     1200px;
+      --content-width: 800px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --t-fast: 150ms ease;
+      --t-base: 250ms ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      color: var(--color-charcoal);
+      background: var(--color-offwhite);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+    }
+
+    .content-narrow {
+      max-width: var(--content-width);
+      margin: 0 auto;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--color-navy);
+      padding: 14px var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(0,194,168,0.2);
+    }
+
+    .navbar__logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+    .navbar__logo img {
+      height: 30px;
+      width: 30px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .navbar__logo span {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--color-white);
+      letter-spacing: -0.025em;
+    }
+
+    .navbar__nav {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .navbar__link {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: var(--weight-medium);
+      color: var(--color-coolgray);
+      text-decoration: none;
+      transition: color var(--t-fast);
+    }
+    .navbar__link:hover       { color: var(--color-white); }
+    .navbar__link:focus-visible { color: var(--color-white); outline: 2px solid rgba(0,194,168,0.4); border-radius: 2px; }
+    .navbar__link.active      { color: var(--color-white); }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--color-teal);
+      color: var(--color-navy);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: var(--weight-black);
+      padding: 13px 26px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity var(--t-fast), transform var(--t-fast);
+    }
+    .btn-primary:hover       { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:active      { opacity: 0.75; transform: translateY(0); }
+    .btn-primary:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: transparent;
+      color: var(--color-teal);
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: var(--weight-black);
+      padding: 12px 26px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--color-teal);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast);
+    }
+    .btn-ghost:hover       { background: var(--color-teal); color: var(--color-navy); transform: translateY(-1px); }
+    .btn-ghost:active      { opacity: 0.8; transform: translateY(0); }
+    .btn-ghost:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; }
+
+    /* ── Eyebrow ── */
+    .eyebrow {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: var(--weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--color-teal);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-block;
+      background: rgba(0,194,168,0.12);
+      color: var(--color-teal);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: var(--weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background:
+        radial-gradient(ellipse 55% 90% at 80% 40%, rgba(0,194,168,0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 35% 55% at 5% 90%,  rgba(0,194,168,0.06) 0%, transparent 60%),
+        var(--color-navy);
+      padding: 110px 0 96px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* subtle dot-grid texture echoing the logo icon */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect x='4' y='4' width='18' height='18' rx='3' fill='white' opacity='0.03'/%3E%3Crect x='30' y='4' width='18' height='18' rx='3' fill='white' opacity='0.03'/%3E%3Crect x='4' y='30' width='18' height='18' rx='3' fill='white' opacity='0.03'/%3E%3Crect x='30' y='30' width='18' height='18' rx='3' fill='white' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .hero__content { position: relative; z-index: 1; max-width: 680px; }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: var(--text-hero);
+      font-weight: var(--weight-black);
+      color: var(--color-white);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: var(--space-lg);
+    }
+
+    .hero__sub {
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--color-coolgray);
+      margin-bottom: var(--space-xl);
+    }
+
+    .hero__actions {
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      background: var(--color-slate);
+      padding: var(--space-2xl) 0;
+    }
+
+    .stats__grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .card-data {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      padding: var(--space-xl);
+      border-top: 3px solid var(--color-teal);
+      box-shadow:
+        0 2px 8px rgba(0,0,0,0.10),
+        0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .card-data__figure {
+      font-family: var(--font-data);
+      font-size: 40px;
+      color: var(--color-teal);
+      display: block;
+      margin-bottom: var(--space-sm);
+      line-height: 1;
+    }
+
+    .card-data__label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: var(--weight-bold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-coolgray);
+    }
+
+    /* ── How It Works ── */
+    .how-section {
+      background: var(--color-offwhite);
+      padding: var(--space-3xl) 0;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2xl);
+      margin-top: var(--space-2xl);
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 27px;
+      left: calc(16.7% + 16px);
+      right: calc(16.7% + 16px);
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0,194,168,0.6), rgba(0,194,168,0.15));
+    }
+
+    .step__num {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(0,194,168,0.08);
+      border: 1.5px solid rgba(0,194,168,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-data);
+      font-size: 18px;
+      color: var(--color-teal);
+      margin-bottom: var(--space-lg);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step h3 {
+      font-family: var(--font-display);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-bold);
+      color: var(--color-charcoal);
+      margin-bottom: var(--space-sm);
+    }
+
+    .step p {
+      color: #5C6E82;
+      line-height: 1.65;
+    }
+
+    /* ── Feature Cards ── */
+    .features-section {
+      background: var(--color-white);
+      padding: var(--space-3xl) 0;
+    }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-2xl);
+    }
+
+    .card {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      padding: var(--space-xl);
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.04),
+        0 4px 16px rgba(0,0,0,0.06);
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: transform var(--t-base), box-shadow var(--t-base);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 4px 8px rgba(0,0,0,0.06),
+        0 16px 48px rgba(0,0,0,0.10);
+    }
+
+    .card__icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(0,194,168,0.1);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    .card h3 {
+      font-family: var(--font-display);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-bold);
+      color: var(--color-charcoal);
+      margin-bottom: var(--space-sm);
+    }
+
+    .card p {
+      color: #5C6E82;
+      line-height: 1.65;
+    }
+
+    /* ── Section headings ── */
+    .section-title {
+      font-family: var(--font-display);
+      font-size: var(--text-h2);
+      font-weight: var(--weight-bold);
+      line-height: 1.2;
+      color: var(--color-charcoal);
+      margin-bottom: var(--space-md);
+      letter-spacing: -0.02em;
+    }
+
+    .section-title--light { color: var(--color-white); }
+
+    .section-sub {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.7;
+      color: #5C6E82;
+    }
+
+    /* ── CTA Banner ── */
+    .cta-banner {
+      background:
+        radial-gradient(ellipse 45% 80% at 90% 50%, rgba(0,194,168,0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 60% at 10% 60%, rgba(0,194,168,0.05) 0%, transparent 50%),
+        var(--color-navy);
+      padding: var(--space-3xl) 0;
+      text-align: center;
+    }
+
+    .cta-banner h2 {
+      font-family: var(--font-display);
+      font-size: var(--text-h1);
+      font-weight: var(--weight-black);
+      color: var(--color-white);
+      margin-bottom: var(--space-md);
+      letter-spacing: -0.025em;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-banner p {
+      font-family: var(--font-body);
+      font-size: 17px;
+      color: var(--color-coolgray);
+      margin-bottom: var(--space-xl);
+      line-height: 1.65;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--color-navy);
+      color: var(--color-coolgray);
+      padding: var(--space-3xl) 0 var(--space-xl);
+      border-top: 1px solid rgba(0,194,168,0.15);
+    }
+
+    .footer__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xl);
+      padding-bottom: var(--space-2xl);
+      margin-bottom: var(--space-xl);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .footer__logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+    .footer__logo img { height: 28px; width: 28px; display: block; flex-shrink: 0; }
+    .footer__logo span {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-offwhite);
+      letter-spacing: -0.025em;
+    }
+
+    .footer__nav {
+      display: flex;
+      gap: var(--space-xl);
+      list-style: none;
+    }
+
+    .footer__link {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--color-coolgray);
+      text-decoration: none;
+      transition: color var(--t-fast);
+    }
+    .footer__link:hover       { color: var(--color-white); }
+    .footer__link:focus-visible { color: var(--color-white); outline: none; }
+
+    .footer__note {
+      font-family: var(--font-data);
+      font-size: 11px;
+      color: rgba(138,155,176,0.6);
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* ── Divider ── */
+    .divider-teal {
+      width: 40px;
+      height: 3px;
+      background: var(--color-teal);
+      border: none;
+      margin: 14px 0 var(--space-lg);
+      border-radius: 2px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+      .stats__grid     { grid-template-columns: repeat(2, 1fr); }
+      .features__grid  { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .hero h1         { font-size: 38px; }
+      .hero             { padding: 72px 0 64px; }
+      .stats__grid     { grid-template-columns: repeat(2, 1fr); gap: var(--space-md); }
+      .steps           { grid-template-columns: 1fr; gap: var(--space-xl); }
+      .steps::before   { display: none; }
+      .features__grid  { grid-template-columns: 1fr; }
+      .navbar__nav     { display: none; }
+      .footer__top     { flex-direction: column; text-align: center; }
+      .footer__nav     { flex-wrap: wrap; justify-content: center; }
+      .cta-banner h2   { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <a href="index.html" class="navbar__logo" aria-label="Neodepto inicio">
+    <img src="brand_assets/neodepto-icon.png" alt="">
+    <span>neodepto</span>
+  </a>
+  <ul class="navbar__nav">
+    <li><a href="index.html"       class="navbar__link active">Inicio</a></li>
+    <li><a href="stock.html"       class="navbar__link">Stock</a></li>
+    <li><a href="#como-funciona"   class="navbar__link">Nosotros</a></li>
+    <li><a href="#contacto"        class="navbar__link">Contacto</a></li>
+  </ul>
+  <a href="stock.html" class="btn-ghost" style="padding:10px 20px;font-size:14px;">
+    Explorar Stock
+  </a>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero__content">
+      <span class="eyebrow">Inversión Inmobiliaria Inteligente</span>
+      <h1>Encuentra el departamento ideal para invertir</h1>
+      <p class="hero__sub">
+        Neodepto reúne todos los proyectos nuevos y en preventa de Chile. Filtra, compara y decide con datos reales en UF.
+      </p>
+      <div class="hero__actions">
+        <a href="stock.html" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M1.5 3.5h13M1.5 8h9M1.5 12.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Ver Stock
+        </a>
+        <a href="#como-funciona" class="btn-ghost">Cómo funciona</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Row ── -->
+<section class="stats">
+  <div class="container">
+    <div class="stats__grid">
+      <div class="card-data">
+        <span class="card-data__figure">395+</span>
+        <span class="card-data__label">Proyectos disponibles</span>
+      </div>
+      <div class="card-data">
+        <span class="card-data__figure">50+</span>
+        <span class="card-data__label">Comunas en Chile</span>
+      </div>
+      <div class="card-data">
+        <span class="card-data__figure">1.275</span>
+        <span class="card-data__label">Precio mínimo en UF</span>
+      </div>
+      <div class="card-data">
+        <span class="card-data__figure">100%</span>
+        <span class="card-data__label">Online sin corredores</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ── -->
+<section class="how-section" id="como-funciona">
+  <div class="container">
+    <div class="content-narrow" style="text-align:center;">
+      <span class="eyebrow">El proceso</span>
+      <h2 class="section-title">Tres pasos para invertir mejor</h2>
+      <hr class="divider-teal" style="margin:14px auto var(--space-lg);">
+      <p class="section-sub">
+        Desde la búsqueda hasta la decisión, Neodepto centraliza todo lo que necesitas para invertir con confianza.
+      </p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step__num">01</div>
+        <h3>Busca</h3>
+        <p>Explora cientos de proyectos nuevos y en preventa. Filtra por comuna, precio e inmobiliaria para encontrar exactamente lo que buscas.</p>
+      </div>
+      <div class="step">
+        <div class="step__num">02</div>
+        <h3>Analiza</h3>
+        <p>Accede a datos actualizados de precio en UF, disponibilidad y características de cada proyecto. Compara opciones con datos reales.</p>
+      </div>
+      <div class="step">
+        <div class="step__num">03</div>
+        <h3>Invierte</h3>
+        <p>Conéctate directamente con las inmobiliarias de tu elección. Sin intermediarios, sin comisiones ocultas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Grid ── -->
+<section class="features-section">
+  <div class="container">
+    <div class="content-narrow" style="text-align:center;">
+      <span class="eyebrow">Por qué Neodepto</span>
+      <h2 class="section-title">La plataforma que los inversores necesitaban</h2>
+    </div>
+    <div class="features__grid">
+      <div class="card">
+        <div class="card__icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="8" height="8" rx="2" stroke="#00C2A8" stroke-width="1.6"/>
+            <rect x="13" y="1" width="8" height="8" rx="2" stroke="#00C2A8" stroke-width="1.6"/>
+            <rect x="1" y="13" width="8" height="8" rx="2" stroke="#00C2A8" stroke-width="1.6"/>
+            <rect x="13" y="13" width="8" height="8" rx="2" fill="#00C2A8" stroke="#00C2A8" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <h3>Amplio stock de proyectos</h3>
+        <p>Más de 395 proyectos inmobiliarios nuevos y en preventa en todo Chile, desde Arica hasta Puerto Varas. Actualizado constantemente.</p>
+      </div>
+      <div class="card">
+        <div class="card__icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M11 2v18M15.5 5.5H8.75a3.25 3.25 0 000 6.5h4.5a3.25 3.25 0 010 6.5H6" stroke="#00C2A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Precios reales en UF</h3>
+        <p>Todos los proyectos muestran su precio de partida en Unidades de Fomento. Sin precios inflados ni asteriscos engañosos.</p>
+      </div>
+      <div class="card">
+        <div class="card__icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <polyline points="21 3 13 11 8 6 1 13" stroke="#00C2A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="15 3 21 3 21 9" stroke="#00C2A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Preventa y estreno</h3>
+        <p>Accede a proyectos en etapa de preventa con los mejores precios del mercado, antes de que estén disponibles al público general.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ── -->
+<section class="cta-banner">
+  <div class="container">
+    <span class="eyebrow" style="text-align:center;display:block;">Empieza hoy</span>
+    <h2>¿Listo para invertir en tu próximo departamento?</h2>
+    <p>Explora todo el stock disponible y encuentra la oportunidad que estás buscando.</p>
+    <a href="stock.html" class="btn-primary" style="display:inline-flex;">
+      Explorar proyectos
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" style="margin-left:4px;">
+        <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer" id="contacto">
+  <div class="container">
+    <div class="footer__top">
+      <a href="index.html" class="footer__logo" aria-label="Neodepto inicio">
+        <img src="brand_assets/neodepto-icon.png" alt="">
+        <span>neodepto</span>
+      </a>
+      <ul class="footer__nav">
+        <li><a href="index.html"     class="footer__link">Inicio</a></li>
+        <li><a href="stock.html"     class="footer__link">Stock</a></li>
+        <li><a href="#como-funciona" class="footer__link">Nosotros</a></li>
+        <li><a href="#contacto"      class="footer__link">Contacto</a></li>
+      </ul>
+    </div>
+    <p class="footer__note">© 2025 Neodepto · Todos los derechos reservados · Chile</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock de Proyectos — Neodepto</title>
+  <link rel="icon" type="image/png" href="brand_assets/neodepto-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&family=Space+Mono&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --color-navy:     #0D1B2A;
+      --color-teal:     #00C2A8;
+      --color-slate:    #2D3E50;
+      --color-green:    #1DDB8B;
+      --color-offwhite: #F5F7FA;
+      --color-coolgray: #8A9BB0;
+      --color-charcoal: #1E1E2E;
+      --color-white:    #FFFFFF;
+      --font-display: 'Space Grotesk', Arial, sans-serif;
+      --font-body:    'DM Sans', Helvetica, sans-serif;
+      --font-data:    'Space Mono', Courier New, monospace;
+      --space-xs: 4px;  --space-sm: 8px;   --space-md: 16px;
+      --space-lg: 24px; --space-xl: 40px;  --space-2xl: 64px; --space-3xl: 96px;
+      --max-width: 1200px;
+      --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px;
+      --t-fast: 150ms ease; --t-base: 250ms ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--color-offwhite);
+      color: var(--color-charcoal);
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: var(--max-width); margin: 0 auto; padding: 0 var(--space-lg); }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--color-navy);
+      padding: 14px var(--space-lg);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      border-bottom: 1px solid rgba(0,194,168,0.2);
+    }
+    .navbar__logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .navbar__logo img { height: 30px; width: 30px; display: block; flex-shrink: 0; }
+    .navbar__logo span {
+      font-family: var(--font-display); font-size: 19px; font-weight: 700;
+      color: var(--color-white); letter-spacing: -0.025em;
+    }
+    .navbar__nav { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .navbar__link {
+      font-family: var(--font-display); font-size: 14px; font-weight: 500;
+      color: var(--color-coolgray); text-decoration: none;
+      transition: color var(--t-fast);
+    }
+    .navbar__link:hover       { color: var(--color-white); }
+    .navbar__link:focus-visible { color: var(--color-white); outline: 2px solid rgba(0,194,168,0.4); border-radius: 2px; }
+    .navbar__link.active      { color: var(--color-white); }
+    .btn-ghost {
+      display: inline-flex; align-items: center;
+      background: transparent; color: var(--color-teal);
+      font-family: var(--font-display); font-size: 14px; font-weight: 700;
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--color-teal);
+      cursor: pointer; text-decoration: none;
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .btn-ghost:hover { background: var(--color-teal); color: var(--color-navy); }
+    .btn-ghost:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 3px; }
+
+    /* ── Page Header ── */
+    .page-header {
+      background:
+        radial-gradient(ellipse 50% 80% at 80% 50%, rgba(0,194,168,0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 30% 50% at 5% 80%, rgba(0,194,168,0.05) 0%, transparent 55%),
+        var(--color-navy);
+      padding: 56px 0 52px;
+    }
+    .eyebrow {
+      font-family: var(--font-display); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-teal);
+      display: block; margin-bottom: 10px;
+    }
+    .page-header h1 {
+      font-family: var(--font-display); font-size: 40px; font-weight: 700;
+      color: var(--color-white); line-height: 1.1; letter-spacing: -0.025em; margin-bottom: 10px;
+    }
+    .page-header p { color: var(--color-coolgray); font-size: 16px; line-height: 1.65; }
+    #total-count { color: var(--color-teal); font-family: var(--font-data); }
+
+    /* ── Filter Bar ── */
+    .filter-bar {
+      background: var(--color-white);
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+      padding: var(--space-lg) 0;
+      position: sticky; top: 63px; z-index: 90;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .filter-bar__inner {
+      display: flex; gap: var(--space-md); align-items: center; flex-wrap: wrap;
+    }
+    .filter-input {
+      font-family: var(--font-body); font-size: 14px;
+      background: var(--color-offwhite); color: var(--color-charcoal);
+      border: 1.5px solid rgba(0,0,0,0.10); border-radius: var(--radius-sm);
+      padding: 10px 14px; outline: none;
+      transition: border-color var(--t-fast);
+      appearance: none; -webkit-appearance: none;
+    }
+    .filter-input:focus { border-color: var(--color-teal); }
+    .filter-input--search { flex: 1; min-width: 200px; }
+    select.filter-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238A9BB0' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+    .results-label {
+      font-family: var(--font-display); font-size: 13px; font-weight: 600;
+      color: var(--color-coolgray); margin-left: auto; white-space: nowrap;
+    }
+    .results-label span { color: var(--color-teal); font-family: var(--font-data); }
+
+    /* ── Card Grid ── */
+    .stock-section { padding: var(--space-2xl) 0 var(--space-3xl); }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-lg);
+    }
+    .apt-card {
+      background: var(--color-white);
+      border-radius: var(--radius-md);
+      border-top: 3px solid var(--color-teal);
+      padding: var(--space-lg) var(--space-lg) var(--space-xl);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06);
+      border-left: 1px solid rgba(0,0,0,0.05);
+      border-right: 1px solid rgba(0,0,0,0.05);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      transition: transform var(--t-base), box-shadow var(--t-base);
+      display: flex; flex-direction: column; gap: 6px;
+      text-decoration: none;
+      cursor: default;
+    }
+    a.apt-card { cursor: pointer; }
+    a.apt-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.06), 0 16px 40px rgba(0,0,0,0.10);
+    }
+    a.apt-card:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+    .apt-card__name {
+      font-family: var(--font-display); font-size: 15px; font-weight: 600;
+      color: var(--color-charcoal); line-height: 1.3;
+    }
+    .apt-card__inmob {
+      display: inline-block; background: rgba(0,194,168,0.10); color: var(--color-teal);
+      font-family: var(--font-display); font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 3px 9px; border-radius: 100px; width: fit-content;
+    }
+    .apt-card__inmob--empty {
+      background: rgba(138,155,176,0.10); color: var(--color-coolgray);
+    }
+    .apt-card__price {
+      font-family: var(--font-data); font-size: 20px;
+      color: var(--color-teal); margin-top: 4px;
+    }
+    .apt-card__price--consultar {
+      font-family: var(--font-display); font-size: 13px; font-weight: 500;
+      color: var(--color-coolgray); font-style: italic; margin-top: 4px;
+    }
+    .apt-card__meta {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--font-display); font-size: 13px; font-weight: 500;
+      color: var(--color-coolgray); margin-top: 2px;
+    }
+    .apt-card__cta {
+      margin-top: auto; padding-top: var(--space-sm);
+      font-family: var(--font-display); font-size: 12px; font-weight: 700;
+      color: var(--color-teal); letter-spacing: 0.04em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 4px;
+      opacity: 0; transition: opacity var(--t-fast);
+    }
+    a.apt-card:hover .apt-card__cta { opacity: 1; }
+
+    .empty-state {
+      grid-column: 1 / -1; text-align: center;
+      padding: var(--space-3xl) 0; color: var(--color-coolgray);
+    }
+    .empty-state p {
+      font-family: var(--font-display); font-size: 18px;
+      margin-top: var(--space-md); color: var(--color-coolgray);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--color-navy); color: var(--color-coolgray);
+      padding: var(--space-3xl) 0 var(--space-xl);
+      border-top: 1px solid rgba(0,194,168,0.15);
+    }
+    .footer__top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--space-xl); padding-bottom: var(--space-2xl);
+      margin-bottom: var(--space-xl); border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer__logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+    .footer__logo img { height: 28px; width: 28px; display: block; flex-shrink: 0; }
+    .footer__logo span {
+      font-family: var(--font-display); font-size: 18px; font-weight: 700;
+      color: var(--color-offwhite); letter-spacing: -0.025em;
+    }
+    .footer__nav { display: flex; gap: var(--space-xl); list-style: none; }
+    .footer__link {
+      font-family: var(--font-display); font-size: 14px;
+      color: var(--color-coolgray); text-decoration: none;
+      transition: color var(--t-fast);
+    }
+    .footer__link:hover { color: var(--color-white); }
+    .footer__note {
+      font-family: var(--font-data); font-size: 11px;
+      color: rgba(138,155,176,0.6); letter-spacing: 0.06em;
+      text-align: center; text-transform: uppercase;
+    }
+
+    @media (max-width: 1024px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .card-grid { grid-template-columns: 1fr; }
+      .navbar__nav { display: none; }
+      .filter-bar__inner { flex-direction: column; align-items: stretch; }
+      .results-label { margin-left: 0; }
+      .footer__top { flex-direction: column; text-align: center; }
+      .footer__nav { flex-wrap: wrap; justify-content: center; }
+      .page-header h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <a href="index.html" class="navbar__logo" aria-label="Neodepto inicio">
+    <img src="brand_assets/neodepto-icon.png" alt="">
+    <span>neodepto</span>
+  </a>
+  <ul class="navbar__nav">
+    <li><a href="index.html"               class="navbar__link">Inicio</a></li>
+    <li><a href="stock.html"               class="navbar__link active">Stock</a></li>
+    <li><a href="index.html#como-funciona" class="navbar__link">Nosotros</a></li>
+    <li><a href="index.html#contacto"      class="navbar__link">Contacto</a></li>
+  </ul>
+  <a href="index.html" class="btn-ghost">← Inicio</a>
+</nav>
+
+<!-- ── Page Header ── -->
+<header class="page-header">
+  <div class="container">
+    <span class="eyebrow">Proyectos disponibles</span>
+    <h1>Stock de Proyectos</h1>
+    <p>Explora los <span id="total-count">393</span> proyectos disponibles en Chile. Filtra por nombre, ubicación o rango de precio.</p>
+  </div>
+</header>
+
+<!-- ── Filter Bar ── -->
+<div class="filter-bar">
+  <div class="container">
+    <div class="filter-bar__inner">
+      <input
+        id="search-input"
+        class="filter-input filter-input--search"
+        type="text"
+        placeholder="Buscar por nombre o inmobiliaria…"
+        aria-label="Buscar proyecto"
+      >
+      <select id="comuna-select" class="filter-input" aria-label="Filtrar por comuna">
+        <option value="">Todas las comunas</option>
+        <option value="Antofagasta">Antofagasta</option>
+        <option value="Arica">Arica</option>
+        <option value="Cerrillos">Cerrillos</option>
+        <option value="Chillán">Chillán</option>
+        <option value="Concepción">Concepción</option>
+        <option value="Conchalí">Conchalí</option>
+        <option value="Concón">Concón</option>
+        <option value="Coquimbo">Coquimbo</option>
+        <option value="Estación Central">Estación Central</option>
+        <option value="Huechuraba">Huechuraba</option>
+        <option value="Independencia">Independencia</option>
+        <option value="La Cisterna">La Cisterna</option>
+        <option value="La Florida">La Florida</option>
+        <option value="La Reina">La Reina</option>
+        <option value="La Serena">La Serena</option>
+        <option value="Las Condes">Las Condes</option>
+        <option value="Lo Barnechea">Lo Barnechea</option>
+        <option value="Macul">Macul</option>
+        <option value="Osorno">Osorno</option>
+        <option value="Papudo">Papudo</option>
+        <option value="Penco">Penco</option>
+        <option value="Pichilemu">Pichilemu</option>
+        <option value="Providencia">Providencia</option>
+        <option value="Pucón">Pucón</option>
+        <option value="Puerto Montt">Puerto Montt</option>
+        <option value="Puerto Varas">Puerto Varas</option>
+        <option value="Quilicura">Quilicura</option>
+        <option value="Quinta Normal">Quinta Normal</option>
+        <option value="Rancagua">Rancagua</option>
+        <option value="Recoleta">Recoleta</option>
+        <option value="Renca">Renca</option>
+        <option value="San Joaquín">San Joaquín</option>
+        <option value="San Miguel">San Miguel</option>
+        <option value="Santiago">Santiago</option>
+        <option value="Temuco">Temuco</option>
+        <option value="Valdivia">Valdivia</option>
+        <option value="Valparaíso">Valparaíso</option>
+        <option value="Villarrica">Villarrica</option>
+        <option value="Viña del Mar">Viña del Mar</option>
+        <option value="Ñuñoa">Ñuñoa</option>
+      </select>
+      <select id="price-select" class="filter-input" aria-label="Filtrar por precio">
+        <option value="">Cualquier precio</option>
+        <option value="0-2000">Hasta 2.000 UF</option>
+        <option value="2000-3000">2.000 – 3.000 UF</option>
+        <option value="3000-5000">3.000 – 5.000 UF</option>
+        <option value="5000-9999999">Más de 5.000 UF</option>
+      </select>
+      <div class="results-label">Mostrando <span id="result-count">393</span> resultados</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Card Grid ── -->
+<section class="stock-section">
+  <div class="container">
+    <div id="card-grid" class="card-grid"></div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <a href="index.html" class="footer__logo">
+        <img src="brand_assets/neodepto-icon.png" alt="">
+        <span>neodepto</span>
+      </a>
+      <ul class="footer__nav">
+        <li><a href="index.html"               class="footer__link">Inicio</a></li>
+        <li><a href="stock.html"               class="footer__link">Stock</a></li>
+        <li><a href="index.html#como-funciona" class="footer__link">Nosotros</a></li>
+        <li><a href="index.html#contacto"      class="footer__link">Contacto</a></li>
+      </ul>
+    </div>
+    <p class="footer__note">© 2025 Neodepto · Todos los derechos reservados · Chile</p>
+  </div>
+</footer>
+
+<script>
+const STOCK = [
+{"n":"Buzeta 4045","i":"Inmobiliaria Lugano","p":"Desde 2.250 UF","v":2250,"c":"Cerrillos","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Barrio Cueto","i":"Inmobiliaria Ormuz","p":"Desde 2.254,17 UF","v":2254.17,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Fuenzalida Urrejola","i":"Inmobiliaria Lugano","p":"Desde 2.574,28 UF","v":2574.28,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Neoflorida 3","i":"Inmobiliaria Santolaya","p":"Desde 3.170,88 UF","v":3170.88,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Toesca Santolaya","i":"Inmobiliaria Santolaya","p":"Desde 4.391,68 UF","v":4391.68,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Marca Santiago","i":"Inmobiliaria Deisa","p":"Desde 3.382,08 UF","v":3382.08,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Edificio Plaza Nova","i":"Inmobiliaria Norte Verde","p":"Desde 2.311 UF","v":2311,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Los Notros Alicura","i":"Inmobiliaria Martabid","p":"Desde 5.846 UF","v":5846,"c":"Pucón","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Parque Granadilla Torre C","i":"Meli - Plaza Granadilla","p":"Desde 3.500 UF","v":3500,"c":"Viña del Mar","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Parque Granadilla Torre B","i":"Meli - Plaza Granadilla","p":"Desde 5.300 UF","v":5300,"c":"Viña del Mar","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Parque Granadilla Torre A","i":"Meli - Plaza Granadilla","p":"Desde 5.500 UF","v":5500,"c":"Viña del Mar","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador Azul - Meli","i":"Desarrollo Mirador Azul SPA","p":"Desde 3.069 UF","v":3069,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador Mapocho","i":"Inmobiliaria Maestra","p":"Desde 2.326,77 UF","v":2326.77,"c":"Quinta Normal","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Condominio Mardin","i":"Inmobiliaria Martabid","p":"Desde 2.754 UF","v":2754,"c":"Osorno","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Edificio Aldea","i":"Inmobiliaria Martabid","p":"Desde 2.409 UF","v":2409,"c":"Chillán","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Espacio V","i":"Inmobiliaria Euro","p":"Desde 2.943,29 UF","v":2943.29,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Ambar","i":"Inmobiliaria Euro","p":"Desde 2.565,95 UF","v":2565.95,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"JPA","i":"Inmobiliaria Euro","p":"Desde 3.103,16 UF","v":3103.16,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"La Poza de Pucon","i":"Pucon","p":"Desde 4.327 UF","v":4327,"c":"Pucón","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Costanera","i":"Inmobiliaria Maestra","p":"Desde 2.304,62 UF","v":2304.62,"c":"Renca","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Llacolén Torre B","i":"Inmobiliaria Maestra","p":"Desde 2.613 UF","v":2613,"c":"Concepción","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Los Peumos","i":"Inmobiliaria Proyeccion","p":"Desde 2.100,05 UF","v":2100.05,"c":"Penco","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Matta Ingevec","i":"Inmobiliaria Ingevec","p":"Desde 4.023,88 UF","v":4023.88,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vistamar","i":"Inmobiliaria Maestra","p":"Desde 2.365 UF","v":2365,"c":"Coquimbo","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vitro","i":"Inmobiliaria Euro","p":"Desde 2.623,54 UF","v":2623.54,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Plaza de Cervantes","i":"Cervantes","p":"Desde 2.422 UF","v":2422,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador Placeres 3","i":"GMC SpA","p":"Desde 1.497 UF","v":1497,"c":"Valparaíso","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"El Aromo","i":"Inmobiliaria Ingevec","p":"Desde 3.283,83 UF","v":3283.83,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador Irarrazaval","i":"Inmobiliaria Euro","p":"Desde 3.829,85 UF","v":3829.85,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"La Parroquia","i":"Inmobiliaria Ingevec","p":"Desde 4.060 UF","v":4060,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Terrazzo","i":"Inmobiliaria Ingevec","p":"Desde 3.077,20 UF","v":3077.2,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Sueña Lira","i":"Inmobiliaria Santolaya","p":"Desde 2.878 UF","v":2878,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Teatinos 750","i":"Inmobiliaria AJ Urbana","p":"Desde 3.419,89 UF","v":3419.89,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Brasil","i":"Inmobiliaria Ingevec","p":"Desde 2.717,54 UF","v":2717.54,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"JMC 608","i":"Inmobiliaria Santolaya","p":"Desde 2.663,80 UF","v":2663.8,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mapocho 2880","i":"Inmobiliaria Santolaya","p":"Desde 2.612,20 UF","v":2612.2,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Conecta Cerrillos","i":"Inmobiliaria Napoleon","p":"Desde 2.452 UF","v":2452,"c":"Cerrillos","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Conquista Godoy","i":"Inmobiliaria Conquista","p":"Desde 1.573 UF","v":1573,"c":"Estación Central","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Reloncaví","i":"Inmobiliaria Maestra","p":"Desde 2.625 UF","v":2625,"c":"Puerto Montt","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Llacolén","i":"Inmobiliaria Maestra","p":"Desde 2.455 UF","v":2455,"c":"Concepción","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"San Francisco 211","i":"Pazcorp Inmobiliaria","p":"Desde 3.295 UF","v":3295,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Pionera Buzeta","i":"Inmobiliaria Olimpia","p":"Desde 2.124,30 UF","v":2124.3,"c":"Cerrillos","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Pionera Cerrillos","i":"Inmobiliaria Olimpia","p":"Desde 2.342,40 UF","v":2342.4,"c":"Cerrillos","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Santuario","i":"Vista Santuario","p":"Desde 2.910 UF","v":2910,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Esmeralda 6548","i":"Inmobiliaria Ingevec","p":"Desde 2.429 UF","v":2429,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Downtown San Martin","i":"Inmobiliaria AJ Urbana","p":"Desde 2.635,33 UF","v":2635.33,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mosaic Art","i":"Pazcorp Inmobiliaria","p":"Desde 3.726 UF","v":3726,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Plaza de Lourdes","i":"Lourdes","p":"Desde 2.559,36 UF","v":2559.36,"c":"Quinta Normal","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Plaza Lira","i":"Pazcorp Inmobiliaria","p":"Desde 3.155 UF","v":3155,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Arrau MB","i":"Inmobiliaria Martabid","p":"Desde 3.366 UF","v":3366,"c":"Chillán","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Coronel Godoy","i":"Inmobiliaria Ingevec","p":"Desde 2.397,08 UF","v":2397.08,"c":"Estación Central","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Plaza Quilicura","i":"Inmobiliaria Maestra","p":"Desde 2.405,33 UF","v":2405.33,"c":"Quilicura","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Nodo Araya II","i":"Inmobiliaria Maestra","p":"Desde 2.816,87 UF","v":2816.87,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Nodo Araya I","i":"Inmobiliaria Maestra","p":"Desde 2.737,60 UF","v":2737.6,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Cáceres","i":"Inmobiliaria Maestra","p":"Desde 2.649 UF","v":2649,"c":"Rancagua","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Los Lilenes","i":"Inmobiliaria Ingevec","p":"Desde 3.196 UF","v":3196,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"VM 2189","i":"Inmobiliaria Santolaya","p":"Desde 3.318 UF","v":3318,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Castaños de Alicura","i":"Alicura","p":"Desde 4.283 UF","v":4283,"c":"Pucón","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Chinquihue MB","i":"Inmobiliaria Martabid","p":"Desde 2.317 UF","v":2317,"c":"Puerto Montt","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Serrano 53","i":"Inmobiliaria Maestra","p":"Desde 2.606 UF","v":2606,"c":"Puerto Montt","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Jardines de Alvarado","i":"Alvarado","p":"Desde 2.233,97 UF","v":2233.97,"c":"Independencia","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Volcán Villarrica MB","i":"Inmobiliaria Martabid","p":"Desde 2.605 UF","v":2605,"c":"Villarrica","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Belmonte","i":"Inmobiliaria Martabid","p":"Desde 3.328 UF","v":3328,"c":"Temuco","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador Pelluco","i":"Inmobiliaria Proyeccion","p":"Desde 2.520 UF","v":2520,"c":"Puerto Montt","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Las Acacias 7894","i":"Inmobiliaria Proyeccion","p":"Desde 2.736 UF","v":2736,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Crusoe 1115","i":"Inmobiliaria Proyeccion","p":"Desde 8.298,35 UF","v":8298.35,"c":"Las Condes","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Don Ignacio","i":"Inmobiliaria Ingevec","p":"Desde 3.187 UF","v":3187,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Origen","i":"Inmobiliaria Norte Verde","p":"Desde 2.670,97 UF","v":2670.97,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Don Pepe 2","i":"Inmobiliaria Euro","p":"Desde 3.114,41 UF","v":3114.41,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Monjitas 690","i":"Inmobiliaria AJ Urbana","p":"Desde 2.528,22 UF","v":2528.22,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Residential Park Santiago","i":"Inmobiliaria Imagina","p":"Desde 4.482,87 UF","v":4482.87,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Smart Vicuña Torre B","i":"Inmobiliaria Imagina","p":"Desde 4.389,02 UF","v":4389.02,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Smart Vicuña Torre A","i":"Inmobiliaria Imagina","p":"Desde 4.372,58 UF","v":4372.58,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Ciudadano Prat","i":"Inmobiliaria Regenera","p":"Desde 2.905 UF","v":2905,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Alto Buzeta","i":"Inmobiliaria Maestra","p":"Desde 2.444 UF","v":2444,"c":"Cerrillos","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Edificio Fuenzalida","i":"Nihuel Inmobiliaria","p":"Desde 2.241 UF","v":2241,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Best Site","i":"Inmobiliaria Imagina","p":"Desde 3.862,13 UF","v":3862.13,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Abdon Cifuentes","i":"Inmobiliaria Ingevec","p":"Desde 3.125 UF","v":3125,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Amunategui","i":"Inmobiliaria AJ Urbana","p":"Desde 2.620,40 UF","v":2620.4,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Las Condes 7039","i":"Stitchkin Inmobiliaria","p":"Desde 5.718,57 UF","v":5718.57,"c":"Las Condes","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Dual 390 LTO","i":"Inmobiliaria Norte Verde","p":"Desde 6.631,58 UF","v":6631.58,"c":"Providencia","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Metropolitan Park","i":"Inmobiliaria Imagina","p":"Desde 3.543,03 UF","v":3543.03,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Lira 622","i":"Inmobiliaria Norte Verde","p":"Desde 3.052,63 UF","v":3052.63,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Llano","i":"Inmobiliaria Patagonland","p":"Desde 3.376 UF","v":3376,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Smart Too","i":"Inmobiliaria Imagina","p":"Desde 5.519,67 UF","v":5519.67,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Morandé","i":"Inmobiliaria AJ Urbana","p":"Desde 2.832,39 UF","v":2832.39,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Abate Molina","i":"Inmobiliaria Monteclaro","p":"Desde 4.140 UF","v":4140,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Sky Bellavista","i":"Inmobiliaria Monteclaro","p":"Desde 2.586,43 UF","v":2586.43,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Reserva Urbana Torre II","i":"Besalco Inmobiliaria","p":"Desde 2.141,40 UF","v":2141.4,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Plaza","i":"Nihuel Inmobiliaria","p":"Desde 3.000 UF","v":3000,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista San Martin","i":"Inmobiliaria AJ Urbana","p":"Desde 3.289,17 UF","v":3289.17,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Residential Park Ñuñoa","i":"Inmobiliaria Imagina","p":"Desde 3.102,11 UF","v":3102.11,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Manquehue","i":"Inmobiliaria Manquehue","p":"Desde 2.954,80 UF","v":2954.8,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Arturo Prat","i":"Inmobiliaria Manquehue","p":"Desde 2.857,79 UF","v":2857.79,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Los Alerces Manquehue","i":"Inmobiliaria Manquehue","p":"Desde 4.431,70 UF","v":4431.7,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Walker Town","i":"Inmobiliaria Imagina","p":"Desde 3.186,09 UF","v":3186.09,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Norte Verde","i":"de Inmobiliaria Norte Verde","p":"Desde 2.580,65 UF","v":2580.65,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Centenario I","i":"Inmobiliaria Ingevec","p":"Desde 3.329 UF","v":3329,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Urban Life","i":"Inmobiliaria Imagina","p":"Desde 6.326,49 UF","v":6326.49,"c":"Las Condes","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"New Life","i":"Inmobiliaria Imagina","p":"Desde 4.267,12 UF","v":4267.12,"c":"Macul","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"San Francisco","i":"Inmobiliaria Norte Verde","p":"Desde 2.996,05 UF","v":2996.05,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Urban Ñuñoa","i":"Inmobiliaria Imagina","p":"Desde 4.017,18 UF","v":4017.18,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Smart Montemar","i":"Inmobiliaria Imagina","p":"Desde 5.914,93 UF","v":5914.93,"c":"Concón","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Smart La Florida","i":"Inmobiliaria Imagina","p":"Desde 3.403,76 UF","v":3403.76,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Novus E","i":"Stitchkin Inmobiliaria","p":"Desde 3.602,69 UF","v":3602.69,"c":"Macul","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Novus G","i":"Stitchkin Inmobiliaria","p":"Desde 2.897,54 UF","v":2897.54,"c":"Macul","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Carrión II","i":"Pazcorp Inmobiliaria","p":"Desde 2.714 UF","v":2714,"c":"Independencia","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Entre Vicuñas","i":"Inmobiliaria Euro","p":"Desde 2.993,90 UF","v":2993.9,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Mackenna 7589 Etapa 2","i":"Inmobiliaria Ingevec","p":"Desde 3.057,60 UF","v":3057.6,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Miraflores 476","i":"INMOBILIARIA MIRAFLORES AYACUCHO SPA","p":"Desde 3.670 UF","v":3670,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Froilán Roa 5731 Torre Norte","i":"Inmobiliaria Euro","p":"Desde 2.719,15 UF","v":2719.15,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vivaceta 864","i":"Inmobiliaria Ingevec","p":"Desde 2.914,56 UF","v":2914.56,"c":"Independencia","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Diagonal Vicuña","i":"Inmobiliaria Euro","p":"Desde 3.042,48 UF","v":3042.48,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Mackenna 1432 (TORRE N)","i":"Inmobiliaria Euro","p":"Desde 3.400 UF","v":3400,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Reserva Urbana","i":"Besalco Inmobiliaria","p":"Desde 2.361,64 UF","v":2361.64,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Mackenna 7589 Etapa 1","i":"Inmobiliaria Ingevec","p":"Desde 3.050,74 UF","v":3050.74,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mapocho 3521 Torre A","i":"Inmobiliaria Euro","p":"Desde 2.915,55 UF","v":2915.55,"c":"Quinta Normal","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mapocho 3521 Torre B","i":"Inmobiliaria Euro","p":"Desde 2.837,65 UF","v":2837.65,"c":"Quinta Normal","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Plaza Ceppi","i":"Nihuel Inmobiliaria","p":"Desde 3.375 UF","v":3375,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Tocornal 670","i":"Inmobiliaria Ingevec","p":"Desde 3.319 UF","v":3319,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Buydepa San Miguel","i":"Buydepa a","p":"Desde 2.050 UF","v":2050,"c":"San Miguel","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vive Quinta","i":"Autentica Inmobiliaria","p":"Desde 3.014 UF","v":3014,"c":"Quinta Normal","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Mirador San Pablo","i":"Nihuel Inmobiliaria","p":"Desde 2.609 UF","v":2609,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Buydepa Santiago","i":"Buydepa a","p":"Desde 1.708 UF","v":1708,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vergara Domeyko","i":"Inmobiliaria Norte Verde","p":"Desde 3.058 UF","v":3058,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Froilán Roa 5731 Torre Sur","i":"Inmobiliaria Euro","p":"Desde 2.733,60 UF","v":2733.6,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Independencia 4745","i":"Inmobiliaria Euro","p":"Desde 2.908,10 UF","v":2908.1,"c":"Conchalí","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Mackenna Convet","i":"Inmobiliaria Convet","p":"Desde 3.600 UF","v":3600,"c":"La Florida","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"El Parrón","i":"Inmobiliaria Convet","p":"Desde 2.997 UF","v":2997,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vista Francia","i":"Inmobiliaria Convet","p":"Desde 1.910 UF","v":1910,"c":"Independencia","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Ciudadano Pezoa","i":"Inmobiliaria Regenera","p":"Desde 2.156 UF","v":2156,"c":"Estación Central","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Parque Panama","i":"Inmobiliaria Norte Verde","p":"Desde 2.822,73 UF","v":2822.73,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Vicuña Mackenna 1432 (TORRE S)","i":"Inmobiliaria Euro","p":"Desde 3.400 UF","v":3400,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Edificio Eleuterio Ramírez 645","i":"Stitchkin Inmobiliaria","p":"Desde 2.958,59 UF","v":2958.59,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Guillermo Mann 1401","i":"Inmobiliaria Euro","p":"Desde 3.917,28 UF","v":3917.28,"c":"Ñuñoa","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Edificio Nexus Vespucio","i":"Nexus Inmobiliaria","p":"Desde 2.568,75 UF","v":2568.75,"c":"La Cisterna","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Rosas 1444","i":"Inmobiliaria Euro","p":"Desde 2.960,56 UF","v":2960.56,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Santa Elena 1670","i":"Inmobiliaria Euro","p":"Desde 2.843,07 UF","v":2843.07,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Arquitecto Toesca","i":"Inmobiliaria Regenera","p":"Desde 3.078 UF","v":3078,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Parque Quinta","i":"Inmobiliaria Norte Verde","p":"Desde 2.736,21 UF","v":2736.21,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Quinta Vista","i":"Inmobiliaria Norte Verde","p":"Desde 2.588,68 UF","v":2588.68,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Ecuador","i":"Inmobiliaria Norte Verde","p":"Desde 3.000 UF","v":3000,"c":"Estación Central","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Valdovinos 201","i":"Inmobiliaria Proyeccion","p":"Desde 2.975 UF","v":2975,"c":"San Joaquín","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Hoy","i":"Inmobiliaria Gimax","p":"Desde 2.868,49 UF","v":2868.49,"c":"Santiago","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Rozas","i":"Inmobiliaria Proyeccion","p":"Desde 2.390 UF","v":2390,"c":"Concepción","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Baquedano 302","i":"Inmobiliaria Proyeccion","p":"Desde 2.424,20 UF","v":2424.2,"c":"Coquimbo","u":"https://capitalizarme.com/marketplace/apartments"},
+{"n":"Viña del Mar","i":"","p":"Desde 3.036 UF","v":3036,"c":"Viña del Mar","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=833"},
+{"n":"Avenida Egaña 252","i":"","p":"Desde 7.505 UF","v":7505,"c":"La Reina","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=866"},
+{"n":"General Amengual 0145","i":"","p":"Desde 2.340 UF","v":2340,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=865"},
+{"n":"Inglaterra 1144 - edifico b2","i":"","p":"Desde 1.275 UF","v":1275,"c":"Independencia","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=862"},
+{"n":"Nueva Andres Bello 1890","i":"","p":"Desde 1.998 UF","v":1998,"c":"Independencia","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=864"},
+{"n":"Nueva portugal 968","i":"","p":"Desde 2.160 UF","v":2160,"c":"Santiago","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=868"},
+{"n":"San Petersburgo","i":"","p":"Desde 1.920 UF","v":1920,"c":"San Miguel","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=790"},
+{"n":"Santa Elena 1760","i":"","p":"Desde 3.515 UF","v":3515,"c":"Santiago","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=869"},
+{"n":"SEGUNDA AVENIDA 1340","i":"","p":"Desde 2.385 UF","v":2385,"c":"San Miguel","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=867"},
+{"n":"Vicuña Mackenna 1231","i":"","p":"Desde 1.615 UF","v":1615,"c":"Santiago","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=872"},
+{"n":"ZENTENO 1482","i":"","p":"Desde 1.960 UF","v":1960,"c":"Santiago","u":"https://semi.inovo.cl/ficha-propiedad.php?idp=870"},
+{"n":"INDIGO","i":"","p":"Desde 9.000,1 UF","v":9000.1,"c":"Puerto Varas","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=1"},
+{"n":"BOLD","i":"","p":"Desde 4.109,8 UF","v":4109.8,"c":"Valdivia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=2"},
+{"n":"Vista Plaza","i":"","p":"Desde 2.823 UF","v":2823,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=3"},
+{"n":"MOVE","i":"","p":"Desde 2.490,49 UF","v":2490.49,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=6"},
+{"n":"MIRADOR MAPOCHO","i":"","p":"Desde 2.407 UF","v":2407,"c":"Quinta Normal","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=13"},
+{"n":"PLAZA QUILICURA","i":"","p":"Desde 2.378 UF","v":2378,"c":"Quilicura","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=15"},
+{"n":"LAGUNA TORRE H","i":"","p":"Desde 2.997 UF","v":2997,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=24"},
+{"n":"LOS LILENES (LEN)","i":"","p":"Desde 2.972,28 UF","v":2972.28,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=25"},
+{"n":"DON IGNACIO (DOM)","i":"","p":"Desde 2.844,66 UF","v":2844.66,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=31"},
+{"n":"NUEVA ESMERALDA (NES)","i":"","p":"Desde 1.885,99 UF","v":1885.99,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=38"},
+{"n":"VICUNA MACKENNA (NUB)","i":"","p":"Desde 2.412 UF","v":2412,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=39"},
+{"n":"Mirador Azul","i":"","p":"Desde 4.054 UF","v":4054,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=40"},
+{"n":"ECO VALDES II ETAPA 1","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=42"},
+{"n":"SAN  IGNACIO","i":"","p":"Desde 2.820 UF","v":2820,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=43"},
+{"n":"DOMEYKO","i":"","p":"Desde 3.080 UF","v":3080,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=44"},
+{"n":"COMPANIA","i":"","p":"Desde 4.550 UF","v":4550,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=45"},
+{"n":"Froilan Lagos 1360","i":"","p":"Desde 3.403 UF","v":3403,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=53"},
+{"n":"EDIFICIO ECUADOR","i":"","p":"Desde 2.405,06 UF","v":2405.06,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=54"},
+{"n":"Playa Serena","i":"","p":"Desde 4.602,67 UF","v":4602.67,"c":"La Serena","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=55"},
+{"n":"VISTA COSTANERA","i":"","p":"Desde 2.311 UF","v":2311,"c":"Renca","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=56"},
+{"n":"ALTO BUZETA MT","i":"","p":"Desde 2.029 UF","v":2029,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=57"},
+{"n":"APOSTOL SANTIAGO","i":"","p":"Desde 2.548 UF","v":2548,"c":"Renca","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=58"},
+{"n":"GENERAL MACKENNA","i":"","p":"Desde 2.441,04 UF","v":2441.04,"c":"Temuco","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=59"},
+{"n":"BRASIL (BRA)","i":"","p":"Desde 2.792,7 UF","v":2792.7,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=60"},
+{"n":"TRINIDAD III","i":"","p":"Desde 2.506 UF","v":2506,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=65"},
+{"n":"Einstein","i":"","p":"Desde 2.313,6 UF","v":2313.6,"c":"Recoleta","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=68"},
+{"n":"Yasigy","i":"","p":"Desde 2.125 UF","v":2125,"c":"Conchalí","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=69"},
+{"n":"Balmaceda","i":"","p":"Desde 2.132 UF","v":2132,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=71"},
+{"n":"Santa Rosa 1350","i":"","p":"Desde 2.299,5 UF","v":2299.5,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=72"},
+{"n":"ECO EGANA ORIENTE","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=73"},
+{"n":"JARDINES DE ALVARADO","i":"","p":"Desde 2.470 UF","v":2470,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=75"},
+{"n":"ECO ARAUCO","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=77"},
+{"n":"ECO CERRILLOS","i":"","p":"Desde 0 UF","v":0,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=78"},
+{"n":"ECO FLORIDA I","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=79"},
+{"n":"ECO EGANA NORTE","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=81"},
+{"n":"ABDONN CIFUENTES (ABD)","i":"","p":"Desde 2.863,77 UF","v":2863.77,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=82"},
+{"n":"LIVING TOWN","i":"","p":"Desde 3.876 UF","v":3876,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=83"},
+{"n":"MOOD","i":"","p":"Desde 3.841 UF","v":3841,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=84"},
+{"n":"OKINAWA","i":"","p":"Desde 3.453,33 UF","v":3453.33,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=85"},
+{"n":"SANTO","i":"","p":"Desde 5.007,41 UF","v":5007.41,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=86"},
+{"n":"Centro Oriente","i":"","p":"Desde 2.474,1 UF","v":2474.1,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=88"},
+{"n":"San Pablo","i":"","p":"Desde 3.330,67 UF","v":3330.67,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=89"},
+{"n":"BELLAVISTA (BEL)","i":"","p":"Desde 2.195,55 UF","v":2195.55,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=91"},
+{"n":"LOS ALERCES (ALE)","i":"","p":"Desde 3.213 UF","v":3213,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=92"},
+{"n":"CENTENARIO I (FRK)","i":"","p":"Desde 1.963,2 UF","v":1963.2,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=93"},
+{"n":"Godoy","i":"","p":"Desde 1.680 UF","v":1680,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=94"},
+{"n":"NeoBrisas","i":"","p":"Desde 2.581,95 UF","v":2581.95,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=95"},
+{"n":"Santa Petronila","i":"","p":"Desde 2.371 UF","v":2371,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=96"},
+{"n":"Peru Plaza I","i":"","p":"Desde 2.630,88 UF","v":2630.88,"c":"Recoleta","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=97"},
+{"n":"Zenteno","i":"","p":"Desde 2.617,06 UF","v":2617.06,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=98"},
+{"n":"Chiloe Prat","i":"","p":"Desde 2.626 UF","v":2626,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=99"},
+{"n":"SAN JOSE DE LA ESTRELLA","i":"","p":"Desde 3.200 UF","v":3200,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=100"},
+{"n":"VICUNA MACKENNA 7589 (VIC I Y VIC II)","i":"","p":"Desde 2.790,06 UF","v":2790.06,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=102"},
+{"n":"VIVACETA (VTA)","i":"","p":"Desde 2.585,7 UF","v":2585.7,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=103"},
+{"n":"BEST SITE","i":"","p":"Desde 4.375 UF","v":4375,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=105"},
+{"n":"ONE TOWN","i":"","p":"Desde 4.588 UF","v":4588,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=106"},
+{"n":"BEST TOO","i":"","p":"Desde 4.438 UF","v":4438,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=107"},
+{"n":"MORE II","i":"","p":"Desde 5.853 UF","v":5853,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=108"},
+{"n":"RESIDENTIAL PARK SANTIAGO","i":"","p":"Desde 5.294 UF","v":5294,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=110"},
+{"n":"SMART TOO","i":"","p":"Desde 5.517 UF","v":5517,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=113"},
+{"n":"ALL NUNOA","i":"","p":"Desde 9.903 UF","v":9903,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=114"},
+{"n":"URBAN NUNOA","i":"","p":"Desde 4.171 UF","v":4171,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=115"},
+{"n":"ALL NUNOA II","i":"","p":"Desde 5.586 UF","v":5586,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=117"},
+{"n":"BEST NUNOA","i":"","p":"Desde 6.327 UF","v":6327,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=119"},
+{"n":"RESIDENTIAL PARK NUNOA","i":"","p":"Desde 4.011 UF","v":4011,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=122"},
+{"n":"STYLE NUNOA","i":"","p":"Desde 9.328 UF","v":9328,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=123"},
+{"n":"NEW LIFE MACUL","i":"","p":"Desde 4.795 UF","v":4795,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=126"},
+{"n":"SMART VICUNA A","i":"","p":"Desde 4.860 UF","v":4860,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=128"},
+{"n":"SMART VICUNA B","i":"","p":"Desde 4.142 UF","v":4142,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=129"},
+{"n":"SMART MONTEMAR","i":"","p":"Desde 6.649 UF","v":6649,"c":"Concón","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=130"},
+{"n":"WALKER TOWN","i":"","p":"Desde 3.839 UF","v":3839,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=131"},
+{"n":"SMART LA FLORIDA","i":"","p":"Desde 4.124 UF","v":4124,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=132"},
+{"n":"URBAN LIFE","i":"","p":"Desde 8.356 UF","v":8356,"c":"Las Condes","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=133"},
+{"n":"Wynwood","i":"","p":"Desde 3.765,81 UF","v":3765.81,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=140"},
+{"n":"Exequiel II","i":"","p":"Desde 3.558,82 UF","v":3558.82,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=141"},
+{"n":"Macul 3401","i":"","p":"Desde 3.187,5 UF","v":3187.5,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=143"},
+{"n":"INDI","i":"","p":"Desde 3.456 UF","v":3456,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=145"},
+{"n":"OWN","i":"","p":"Desde 5.320 UF","v":5320,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=146"},
+{"n":"CAPITANES","i":"","p":"Desde 8.910 UF","v":8910,"c":"Providencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=147"},
+{"n":"ARGOMEDO","i":"","p":"Desde 5.338,1 UF","v":5338.1,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=148"},
+{"n":"BAUM","i":"","p":"Desde 3.786,49 UF","v":3786.49,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=149"},
+{"n":"INN PUERTO CHICO","i":"","p":"Desde 9.989 UF","v":9989,"c":"Puerto Varas","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=150"},
+{"n":"EDIFICIO ORIGEN ATACAMA 3008","i":"","p":"Desde 2.790,7 UF","v":2790.7,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=151"},
+{"n":"EDIFICIO VICUNA MACKENNA 6896","i":"","p":"Desde 3.060,47 UF","v":3060.47,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=152"},
+{"n":"EDIFICIO DUAL","i":"","p":"Desde 7.325,58 UF","v":7325.58,"c":"Providencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=153"},
+{"n":"PARQUE PANAMA","i":"","p":"Desde 2.888,37 UF","v":2888.37,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=154"},
+{"n":"VERGARA DOMEYKO","i":"","p":"Desde 3.246,51 UF","v":3246.51,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=155"},
+{"n":"PLAYA PENUELAS","i":"","p":"Desde 3.396,67 UF","v":3396.67,"c":"Coquimbo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=156"},
+{"n":"BOSQUEMAR","i":"","p":"Desde 5.250 UF","v":5250,"c":"Concón","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=158"},
+{"n":"CUMBRES DE PENUELAS","i":"","p":"Desde 2.620 UF","v":2620,"c":"Coquimbo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=159"},
+{"n":"Edificio HA","i":"","p":"Desde 0 UF","v":0,"c":"Coquimbo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=160"},
+{"n":"CONECTA HUECHURABA","i":"","p":"Desde 2.660 UF","v":2660,"c":"Huechuraba","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=162"},
+{"n":"EDIFICIO BEZANILLA","i":"","p":"Desde 2.550 UF","v":2550,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=163"},
+{"n":"AIRES LA FLORIDA 2","i":"","p":"Desde 2.380 UF","v":2380,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=164"},
+{"n":"LOMAS DE PUYAI","i":"","p":"Desde 5.080 UF","v":5080,"c":"Papudo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=167"},
+{"n":"SUECIA","i":"","p":"Desde 10.307,18 UF","v":10307.18,"c":"Providencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=169"},
+{"n":"ECO EGANA PONIENTE","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=171"},
+{"n":"ECO ESPACIOS","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=172"},
+{"n":"ECO ESPANA","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=173"},
+{"n":"ECO ESTACION","i":"","p":"Desde 0 UF","v":0,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=174"},
+{"n":"ECO FLORIDA II","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=175"},
+{"n":"ECO QUILIN I","i":"","p":"Desde 0 UF","v":0,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=176"},
+{"n":"ECO QUILIN II","i":"","p":"Desde 0 UF","v":0,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=177"},
+{"n":"ECO VALDES II ETAPA 2","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=178"},
+{"n":"ECO VALDES I","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=179"},
+{"n":"LAGUNA ANDINA","i":"","p":"Desde 0 UF","v":0,"c":"Lo Barnechea","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=180"},
+{"n":"Puerto Central","i":"","p":"Desde 2.800 UF","v":2800,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=183"},
+{"n":"Puerto Herradura","i":"","p":"Desde 4.012 UF","v":4012,"c":"Coquimbo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=184"},
+{"n":"Puerto Ñuble","i":"","p":"Desde 3.990 UF","v":3990,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=185"},
+{"n":"Vista Nova","i":"","p":"Desde 2.918 UF","v":2918,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=186"},
+{"n":"HUA - Activa Plaza Chacabuco","i":"","p":"Desde 5.017,43 UF","v":5017.43,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=188"},
+{"n":"DOM - Activa Domínica","i":"","p":"Desde 3.790 UF","v":3790,"c":"Recoleta","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=189"},
+{"n":"MIL - Mirador Activa","i":"","p":"Desde 5.216 UF","v":5216,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=190"},
+{"n":"WMB - Activa WM815","i":"","p":"Desde 5.725 UF","v":5725,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=191"},
+{"n":"AHP - Activa Hipodromo Plaza","i":"","p":"Desde 3.950 UF","v":3950,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=192"},
+{"n":"Terra Nova","i":"","p":"Desde 2.450 UF","v":2450,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=194"},
+{"n":"Alta Nova","i":"","p":"Desde 3.940 UF","v":3940,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=195"},
+{"n":"METROPOLITAN PARK","i":"","p":"Desde 4.041 UF","v":4041,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=196"},
+{"n":"Exequiel Torre 3","i":"","p":"Desde 2.878,66 UF","v":2878.66,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=197"},
+{"n":"Vicuna Mackenna 1194","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=198"},
+{"n":"Rodrigo de Araya 1410","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=200"},
+{"n":"Eleuterio Ramirez 645","i":"","p":"Desde 3.152,25 UF","v":3152.25,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=201"},
+{"n":"El Estero","i":"","p":"Desde 2.828 UF","v":2828,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=202"},
+{"n":"ECO VICUNA","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=203"},
+{"n":"Edificio Conde","i":"","p":"Desde 1.832,8 UF","v":1832.8,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=204"},
+{"n":"Eleuterio Plaza","i":"","p":"Desde 2.825,93 UF","v":2825.93,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=205"},
+{"n":"Zanartu Plaza","i":"","p":"Desde 2.804 UF","v":2804,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=206"},
+{"n":"Quilin Plaza","i":"","p":"Desde 2.554 UF","v":2554,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=207"},
+{"n":"EDIFICIO URBAN","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=208"},
+{"n":"DIAGONAL PARAGUAY (DP)","i":"","p":"Desde 3.062 UF","v":3062,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=209"},
+{"n":"TOCORNAL (TOC)","i":"","p":"Desde 2.733,6 UF","v":2733.6,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=210"},
+{"n":"SANTOS OSSA (OSSA)","i":"","p":"Desde 4.152 UF","v":4152,"c":"Antofagasta","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=211"},
+{"n":"FROILAN ROA(ROA)","i":"","p":"Desde 2.693,65 UF","v":2693.65,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=213"},
+{"n":"CORONEL GODOY (GOD)","i":"","p":"Desde 2.074 UF","v":2074,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=215"},
+{"n":"ARMONIA","i":"","p":"Desde 2.250,7 UF","v":2250.7,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=216"},
+{"n":"EQUILIBRIO","i":"","p":"Desde 2.213,01 UF","v":2213.01,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=217"},
+{"n":"VISTA PARK","i":"","p":"Desde 2.918,37 UF","v":2918.37,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=218"},
+{"n":"LIVE","i":"","p":"Desde 3.066,83 UF","v":3066.83,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=219"},
+{"n":"FAN","i":"","p":"Desde 2.817,17 UF","v":2817.17,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=220"},
+{"n":"O2","i":"","p":"Desde 2.170,62 UF","v":2170.62,"c":"Estación Central","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=221"},
+{"n":"EDIFICIO QUINTAVISTA","i":"","p":"Desde 3.037,97 UF","v":3037.97,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=223"},
+{"n":"EDIFICIO PARQUE QUINTA","i":"","p":"Desde 2.752,05 UF","v":2752.05,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=225"},
+{"n":"EDIFICIO SAN FRANCISCO","i":"","p":"Desde 3.372,09 UF","v":3372.09,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=227"},
+{"n":"EDIFICIO LIRA","i":"","p":"Desde 3.363,35 UF","v":3363.35,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=228"},
+{"n":"EDIFICIO BELGICA","i":"","p":"Desde 1.992 UF","v":1992,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=229"},
+{"n":"EDIFICIO ELISA","i":"","p":"Desde 1.889 UF","v":1889,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=230"},
+{"n":"STATUS","i":"","p":"Desde 4.209 UF","v":4209,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=231"},
+{"n":"SUENA MARIN","i":"","p":"Desde 5.556 UF","v":5556,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=232"},
+{"n":"CIUDAD BUZETA","i":"","p":"Desde 3.112 UF","v":3112,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=234"},
+{"n":"SUENA LINCOYAN","i":"","p":"Desde 7.071 UF","v":7071,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=235"},
+{"n":"SUENA TOESCA","i":"","p":"Desde 2.707 UF","v":2707,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=236"},
+{"n":"NEOFLORIDA III","i":"","p":"Desde 3.400 UF","v":3400,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=237"},
+{"n":"CIUDAD LYON","i":"","p":"Desde 990 UF","v":990,"c":"Providencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=238"},
+{"n":"NS 440","i":"","p":"Desde 9.547 UF","v":9547,"c":"Providencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=239"},
+{"n":"CIUDAD CERRILLOS","i":"","p":"Desde 2.531 UF","v":2531,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=240"},
+{"n":"MARCA SANTIAGO","i":"","p":"Desde 3.599 UF","v":3599,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=241"},
+{"n":"BARRIO CUETO","i":"","p":"Desde 2.591 UF","v":2591,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=242"},
+{"n":"SUENA LIRA","i":"","p":"Desde 3.609 UF","v":3609,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=243"},
+{"n":"CIUDAD MATTA","i":"","p":"Desde 2.337 UF","v":2337,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=244"},
+{"n":"CIUDAD SIETE","i":"","p":"Desde 2.180 UF","v":2180,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=245"},
+{"n":"WALKER MARTINEZ 880","i":"","p":"Desde 3.541 UF","v":3541,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=246"},
+{"n":"NODO LA CISTERNA","i":"","p":"Desde 2.923 UF","v":2923,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=247"},
+{"n":"SEMINARIO 775","i":"","p":"Desde 4.730 UF","v":4730,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=248"},
+{"n":"MACUL 3803","i":"","p":"Desde 3.938 UF","v":3938,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=249"},
+{"n":"VM 2189","i":"","p":"Desde 3.734 UF","v":3734,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=250"},
+{"n":"MAPOCHO 2880","i":"","p":"Desde 2.824 UF","v":2824,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=251"},
+{"n":"FUENZALIDA URREJOLA","i":"","p":"Desde 2.783 UF","v":2783,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=252"},
+{"n":"ZANARTU 1908","i":"","p":"Desde 4.134 UF","v":4134,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=253"},
+{"n":"JMC","i":"","p":"Desde 2.712 UF","v":2712,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=254"},
+{"n":"BUZETA","i":"","p":"Desde 2.239 UF","v":2239,"c":"Cerrillos","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=255"},
+{"n":"ALMAGRO - Carrera IV","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=257"},
+{"n":"ALMAGRO - Los Cactus","i":"","p":"Desde 0 UF","v":0,"c":"Lo Barnechea","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=258"},
+{"n":"PILARES - Santos Dumont 1070 C","i":"","p":"Desde 0 UF","v":0,"c":"Independencia","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=260"},
+{"n":"PILARES - Lo Ovalle Etapa II","i":"","p":"Desde 2.966 UF","v":2966,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=262"},
+{"n":"PILARES - Conde Maule","i":"","p":"Desde 0 UF","v":0,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=266"},
+{"n":"PILARES - Guillermo Mann  1305","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=268"},
+{"n":"SOCOVESA - Coipue","i":"","p":"Desde 0 UF","v":0,"c":"Macul","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=269"},
+{"n":"SOCOVESA - Marathon","i":"","p":"Desde 0 UF","v":0,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=270"},
+{"n":"CACERES","i":"","p":"Desde 2.573 UF","v":2573,"c":"Rancagua","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=279"},
+{"n":"PINTOR CICARELLI I (PCI)","i":"","p":"Desde 2.832 UF","v":2832,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=280"},
+{"n":"PINTOR CICARELLI II","i":"","p":"Desde 2.703 UF","v":2703,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=281"},
+{"n":"VISTA LLACOLEN A","i":"","p":"Desde 0 UF","v":0,"c":"Concepción","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=282"},
+{"n":"JOFRE","i":"","p":"Desde 3.135 UF","v":3135,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=283"},
+{"n":"PLAZA LAS CONDES","i":"","p":"Desde 5.556 UF","v":5556,"c":"Las Condes","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=284"},
+{"n":"ANGAMOS","i":"","p":"Desde 3.352 UF","v":3352,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=285"},
+{"n":"CURICO","i":"","p":"Desde 3.247 UF","v":3247,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=286"},
+{"n":"MIRADOR S","i":"","p":"Desde 2.857 UF","v":2857,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=287"},
+{"n":"NORDICO","i":"","p":"Desde 5.273 UF","v":5273,"c":"Puerto Varas","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=288"},
+{"n":"PARQUE GERMANIA","i":"","p":"Desde 2.874 UF","v":2874,"c":"Puerto Montt","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=289"},
+{"n":"CIUDAD ESPANA","i":"","p":"Desde 2.915 UF","v":2915,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=290"},
+{"n":"VICUNA MACKENNA 1432","i":"","p":"Desde 3.778 UF","v":3778,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=291"},
+{"n":"GRAN VIA","i":"","p":"Desde 2.644 UF","v":2644,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=292"},
+{"n":"Santa Elena 1670 MBI","i":"","p":"Desde 2.920 UF","v":2920,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=293"},
+{"n":"Mapocho Torre A y B","i":"","p":"Desde 2.375 UF","v":2375,"c":"Quinta Normal","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=294"},
+{"n":"Rosas 1444","i":"","p":"Desde 3.046 UF","v":3046,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=295"},
+{"n":"Guillermo Mann","i":"","p":"Desde 4.080,5 UF","v":4080.5,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=296"},
+{"n":"Independencia 4745","i":"","p":"Desde 3.061,16 UF","v":3061.16,"c":"Conchalí","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=297"},
+{"n":"Froilan Roa 5731","i":"","p":"Desde 3.199 UF","v":3199,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=298"},
+{"n":"Diagonal Vicuna","i":"","p":"Desde 3.122,24 UF","v":3122.24,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=299"},
+{"n":"Entre Vicunas","i":"","p":"Desde 2.786 UF","v":2786,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=300"},
+{"n":"Don Pepe 2","i":"","p":"Desde 3.278,33 UF","v":3278.33,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=301"},
+{"n":"Plaza de Lourdes","i":"","p":"Desde 2.752 UF","v":2752,"c":"Quinta Normal","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=302"},
+{"n":"Mirador Irarrazaval","i":"","p":"Desde 4.113,82 UF","v":4113.82,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=303"},
+{"n":"CERVANTES I","i":"","p":"Desde 0 UF","v":0,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=304"},
+{"n":"Vitro","i":"","p":"Desde 2.791 UF","v":2791,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=306"},
+{"n":"Alto Irarrazaval","i":"","p":"Desde 4.117,27 UF","v":4117.27,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=307"},
+{"n":"TERRAZO (TER)","i":"","p":"Desde 2.220,88 UF","v":2220.88,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=308"},
+{"n":"EL AROMO (ARO)","i":"","p":"Desde 2.806,17 UF","v":2806.17,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=309"},
+{"n":"MATTA (MAT)","i":"","p":"Desde 3.015,76 UF","v":3015.76,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=310"},
+{"n":"VESPUCIO CAPITAL (VESP)","i":"","p":"Desde 2.954,7 UF","v":2954.7,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=311"},
+{"n":"JOSE PEDRO ALESSANDRI","i":"","p":"Desde 3.373 UF","v":3373,"c":"Ñuñoa","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=313"},
+{"n":"AMBAR","i":"","p":"Desde 2.657 UF","v":2657,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=314"},
+{"n":"CERVANTES II","i":"","p":"Desde 0 UF","v":0,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=315"},
+{"n":"SERRANO TORRE A","i":"","p":"Desde 0 UF","v":0,"c":"Puerto Montt","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=316"},
+{"n":"VISTA LLACOLEN B2","i":"","p":"Desde 0 UF","v":0,"c":"Concepción","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=317"},
+{"n":"VISTA RELONCAVI","i":"","p":"Desde 0 UF","v":0,"c":"Puerto Montt","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=318"},
+{"n":"VISTAMAR","i":"","p":"Desde 0 UF","v":0,"c":"Coquimbo","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=319"},
+{"n":"DISTRITO CENTRO","i":"","p":"Desde 0 UF","v":0,"c":"Chillán","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=320"},
+{"n":"ALDUNATE","i":"","p":"Desde 0 UF","v":0,"c":"Temuco","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=321"},
+{"n":"NEO AZAPA","i":"","p":"Desde 0 UF","v":0,"c":"Arica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=323"},
+{"n":"NUCLEO COSTANERA","i":"","p":"Desde 0 UF","v":0,"c":"Arica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=324"},
+{"n":"NUCLEO COSTANERA II","i":"","p":"Desde 0 UF","v":0,"c":"Arica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=325"},
+{"n":"LAMARA","i":"","p":"Desde 0 UF","v":0,"c":"Arica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=327"},
+{"n":"ALTO SAN JOAQUIN","i":"","p":"Desde 0 UF","v":0,"c":"La Serena","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=328"},
+{"n":"ALTO SAN JOAQUIN III","i":"","p":"Desde 0 UF","v":0,"c":"La Serena","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=329"},
+{"n":"ENLACE MACKENNA","i":"","p":"Desde 0 UF","v":0,"c":"La Florida","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=331"},
+{"n":"FERROPARQUE","i":"","p":"Desde 0 UF","v":0,"c":"Temuco","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=332"},
+{"n":"FERROPARQUE 2","i":"","p":"Desde 0 UF","v":0,"c":"Temuco","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=333"},
+{"n":"TERRATOLTEN","i":"","p":"Desde 0 UF","v":0,"c":"Villarrica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=334"},
+{"n":"TERRATOLTEN III","i":"","p":"Desde 0 UF","v":0,"c":"Villarrica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=335"},
+{"n":"TERRATOLTEN II","i":"","p":"Desde 0 UF","v":0,"c":"Villarrica","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=336"},
+{"n":"ALTO SAN JOAQUIN II","i":"","p":"Desde 0 UF","v":0,"c":"La Serena","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=337"},
+{"n":"ENDEMICO","i":"","p":"Desde 0 UF","v":0,"c":"Pichilemu","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=338"},
+{"n":"SERGIO CEPPI","i":"","p":"Desde 2.000 UF","v":2000,"c":"La Cisterna","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=340"},
+{"n":"MAIPU","i":"","p":"Desde 2.550 UF","v":2550,"c":"Santiago","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=341"},
+{"n":"NOVA PARQUE","i":"","p":"Desde 2.868,32 UF","v":2868.32,"c":"San Joaquín","u":"https://semi.inovo.cl/ficha-proyecto.php?idp=342"}
+];
+
+const PIN = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1a3.5 3.5 0 013.5 3.5C9.5 7.5 6 11 6 11S2.5 7.5 2.5 4.5A3.5 3.5 0 016 1z" stroke="#8A9BB0" stroke-width="1.2"/><circle cx="6" cy="4.5" r="1.2" fill="#8A9BB0"/></svg>';
+
+function renderCards(data) {
+  const grid = document.getElementById('card-grid');
+  document.getElementById('result-count').textContent = data.length;
+
+  if (data.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="#8A9BB0" stroke-width="2"/><path d="M16 16l16 16M32 16L16 32" stroke="#8A9BB0" stroke-width="2" stroke-linecap="round"/></svg><p>No se encontraron proyectos con esos filtros.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = data.map(function(row) {
+    var priceHtml = (row.v === 0)
+      ? '<div class="apt-card__price--consultar">Precio a consultar</div>'
+      : '<div class="apt-card__price">' + row.p + '</div>';
+
+    var inmobTag = row.i
+      ? '<div class="apt-card__inmob">' + row.i + '</div>'
+      : '<div class="apt-card__inmob apt-card__inmob--empty">Sin inmobiliaria</div>';
+
+    var hasLink = row.u && row.u.indexOf('http') === 0;
+
+    if (hasLink) {
+      return '<a class="apt-card" href="' + row.u + '" target="_blank" rel="noopener noreferrer">'
+        + '<div class="apt-card__name">' + row.n + '</div>'
+        + inmobTag
+        + priceHtml
+        + '<div class="apt-card__meta">' + PIN + ' ' + row.c + '</div>'
+        + '<div class="apt-card__cta">Ver proyecto &#8594;</div>'
+        + '</a>';
+    } else {
+      return '<div class="apt-card">'
+        + '<div class="apt-card__name">' + row.n + '</div>'
+        + inmobTag
+        + priceHtml
+        + '<div class="apt-card__meta">' + PIN + ' ' + row.c + '</div>'
+        + '</div>';
+    }
+  }).join('');
+}
+
+function filterData() {
+  var q = document.getElementById('search-input').value.toLowerCase().trim();
+  var comuna = document.getElementById('comuna-select').value;
+  var priceRange = document.getElementById('price-select').value;
+
+  var result = STOCK;
+
+  if (q) {
+    result = result.filter(function(r) {
+      return r.n.toLowerCase().indexOf(q) !== -1 || r.i.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  if (comuna) {
+    result = result.filter(function(r) { return r.c === comuna; });
+  }
+  if (priceRange) {
+    var parts = priceRange.split('-');
+    var min = parseFloat(parts[0]);
+    var max = parseFloat(parts[1]);
+    result = result.filter(function(r) { return r.v >= min && r.v <= max; });
+  }
+
+  renderCards(result);
+}
+
+document.getElementById('search-input').addEventListener('input', filterData);
+document.getElementById('comuna-select').addEventListener('change', filterData);
+document.getElementById('price-select').addEventListener('change', filterData);
+
+renderCards(STOCK);
+</script>
+</body>
+</html>
